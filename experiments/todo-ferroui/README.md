@@ -47,3 +47,11 @@ cargo +1.96.0 run -p todo-desktop -- C:\path\to\todos.json
 
 Set `TODO_FERROUI_SHOT` to a `.png` path to have the window render itself to
 that file about 1.5 seconds after opening, then close.
+
+When FerroUI is checked out somewhere else, run cargo through
+`experiments/tools/Invoke-FerroUICargo.ps1`, which stages the workspace so the
+relative path resolves and removes the staging copy afterwards:
+
+```powershell
+./experiments/tools/Invoke-FerroUICargo.ps1 -Workspace todo-ferroui -FerroUI <checkout> -CargoArgs test,-p,todo-desktop
+```

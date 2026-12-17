@@ -40,3 +40,16 @@ Environment variables:
 
 Admin routes require the header `X-PizzaShop-Admin: true`, which the client
 sends while Admin mode is on. There is no authentication.
+
+When FerroUI is checked out somewhere other than four levels above the client
+crate, run cargo through `experiments/tools/Invoke-FerroUICargo.ps1`. Build the
+server crates and the client in separate runs; testing them together changes
+shared dependency features and forces FerroUI to recompile:
+
+```powershell
+./experiments/tools/Invoke-FerroUICargo.ps1 -Workspace pizzashop-ferroui -FerroUI <checkout> -Members domain,shared,infrastructure,api -CargoArgs test
+./experiments/tools/Invoke-FerroUICargo.ps1 -Workspace pizzashop-ferroui -FerroUI <checkout> -CargoArgs build,-p,pizzashop-client
+```
+
+Build output stays in `experiments/artifacts/`, which git ignores. Delete that
+folder when you are done; a FerroUI build occupies tens of gigabytes.
