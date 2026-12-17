@@ -19,7 +19,7 @@
 | System | SpecChat |
 | Base spec | SpecChat.spec.md |
 | Target | net10.0 |
-| Spec count | 1 |
+| Spec count | 2 |
 
 This manifest governs the specification collection for SpecChat's own language SDK
 and MCP server. The base spec records the existing components, topology, constraints,
@@ -80,13 +80,21 @@ must reach Executed before this spec can be executed, or "None".
 | Filename | Type | State | Tier | Dependencies |
 |---|---|---|---|---|
 | SpecChat.spec.md | Base | Draft | -- | None |
+| feature-realization-workflow.spec.md | Feature | Draft | 1 | SpecChat.spec.md |
 
 ## Execution Order
 
-Currently only the base spec exists. Tiers will be added as incremental specs are
-filed.
+Specs are grouped into tiers by dependency. All specs in a tier can be executed in
+parallel. A tier cannot begin until its dependencies have reached Executed. The base
+spec is not tiered; it enters Executed when it has been validated against the source.
+
+### Tier 1: Depends on the base spec
+
+1. feature-realization-workflow.spec.md (depends on SpecChat.spec.md)
 
 ## Open Items
 
-- The realization workflow feature spec is planned. Its analysis is in
+- The realization workflow feature spec is filed as
+  `feature-realization-workflow.spec.md`. Its analysis is in
   `docs/work-in-progress/realization-workflow/Realization-Workflow-Analysis.md`.
+- Type ownership for realization plans is deferred to a separate amendment spec.
