@@ -19,9 +19,14 @@
 | System | PizzaShop |
 | Base spec | PizzaShop.spec.md |
 | Target | net10.0 |
-| Spec count | 3 |
+| Spec count | 5 |
 
-This manifest governs the specification collection for the PizzaShop system. The base spec (PizzaShop.spec.md) defines the system skeleton: components, topology, phases, traces, contracts, constraints, data entities, pages, visualizations, package policy, and platform realization. PayGate.spec.md and SendGate.spec.md define companion test harness subsystems that stand in for Stripe and SendGrid in dev and test environments.
+This manifest governs the PizzaShop specification collection. The root
+`PizzaShop.spec.md` owns system-level wiring and the overall domain model. The
+Domain and Infrastructure module specs pilot a specification-per-module seam
+for order persistence: the Domain spec owns the repository contract, and the
+Infrastructure spec references it and defines adapter verification. PayGate
+and SendGate remain companion test harness subsystem specs.
 
 ## Lifecycle States
 
@@ -73,6 +78,7 @@ Format:
 |---|---|---|
 | Base system spec | System skeleton: components, topology, phases, traces, constraints, data, contracts, pages | PizzaShop.spec.md |
 | Subsystem spec | Companion subsystem with its own components, topology, phases, and deployment | PayGate.spec.md |
+| Module spec | Bounded module detail with an explicit contract seam and verification obligations | PizzaShop.Domain.spec.md |
 | Feature spec | New capability: component additions, entities, constraints, tests | (none yet) |
 | Bug spec | Source gap the spec identifies: current vs. specified behavior, acceptance criteria | (none yet) |
 | Decision spec | Conflict between spec and source: options, trade-offs, recommendation | (none yet) |
@@ -104,9 +110,11 @@ Format:
 
 | Filename | Type | State | Tier | Dependencies |
 |---|---|---|---|---|
-| PizzaShop.spec.md | Base | Draft | -- | None |
+| PizzaShop.spec.md | Base | Draft | 1 | PayGate.spec.md, SendGate.spec.md |
 | PayGate.spec.md | Subsystem | Draft | 0 | None |
 | SendGate.spec.md | Subsystem | Draft | 0 | None |
+| PizzaShop.Domain.spec.md | Module | Draft | 2 | PizzaShop.spec.md |
+| PizzaShop.Infrastructure.spec.md | Module | Draft | 3 | PizzaShop.spec.md, PizzaShop.Domain.spec.md |
 
 ## Execution Order
 
@@ -119,13 +127,27 @@ PayGate and SendGate have no dependencies on the base spec and can be executed i
 1. PayGate.spec.md
 2. SendGate.spec.md
 
-### Base Spec (Draft)
+### Tier 1: Base system spec (Draft)
 
-The base spec defines the complete PizzaShop system. It can be executed independently of the subsystem specs; however, the Integration phase gate for external service testing requires the gate containers to be available.
+The base spec defines the PizzaShop system wiring and follows both test
+harness subsystem specs. The Domain module spec sharpens the order repository
+contract after the base model is established. The Infrastructure module spec
+follows the Domain spec and verifies the production adapter against that
+contract.
 
 3. PizzaShop.spec.md
+
+### Tier 2: Domain module (Draft)
+
+4. PizzaShop.Domain.spec.md (depends on PizzaShop.spec.md)
+
+### Tier 3: Infrastructure module (Draft)
+
+5. PizzaShop.Infrastructure.spec.md (depends on PizzaShop.spec.md and PizzaShop.Domain.spec.md)
 
 ## Open Items
 
 - Once feature, bug, decision, or amendment specs are filed against PizzaShop, add them to the inventory and assign tiers.
 - The Integration phase in PizzaShop.spec.md should add a gate requiring PayGate and SendGate containers once both subsystem specs reach Executed state.
+- The Domain and Infrastructure module specs are a pilot. If the split proves useful, move the remaining module-owned entities, contracts, constraints, and tests out of the root spec in later work.
+- Add PizzaShop.Infrastructure.Tests to the root system inventory and solution before implementing the adapter verification obligations.

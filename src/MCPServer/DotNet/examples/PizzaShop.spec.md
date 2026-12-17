@@ -20,6 +20,14 @@ Data is stored in PostgreSQL using Entity Framework Core.
 
 An admin interface provides order management and sales analytics.
 
+This is the root system specification. It owns system-level wiring, topology,
+cross-module workflows, deployment, and solution structure. The
+`PizzaShop.Domain` and `PizzaShop.Infrastructure` module specifications detail
+the order-repository seam: `PizzaShop.Domain.spec.md` owns the contract and
+`PizzaShop.Infrastructure.spec.md` references it and defines adapter
+verification obligations. This is a pilot; domain entities and the remaining
+module details stay here for now.
+
 In dev and test environments, two companion test harness subsystems (PayGate
 and SendGate) stand in for Stripe and SendGrid respectively, allowing
 integration validation without hitting production APIs. See
@@ -151,28 +159,22 @@ system PizzaShop {
         path: "src/PizzaShop.Domain";
         status: new;
         responsibility: "Domain model. Defines entities (Pizza, Topping,
-                         Order, Customer), enums, repository interfaces,
-                         and domain services. No infrastructure or UI concerns.";
-        contract {
-            guarantees "No references to Entity Framework, HTTP, or Blazor
-                        namespaces. Domain depends only on base class library
-                        types.";
-        }
+                         Order, Customer), enums, and domain services.
+                         Owns IOrderRepository as specified in
+                         PizzaShop.Domain.spec.md. No infrastructure or UI
+                         concerns.";
     }
 
     authored component PizzaShop.Infrastructure {
         kind: library;
         path: "src/PizzaShop.Infrastructure";
         status: new;
-        responsibility: "Infrastructure layer. Implements repository interfaces
-                         using Entity Framework Core and PostgreSQL. Contains
-                         the Stripe payment client and SendGrid email client.";
-        contract {
-            guarantees "All external service calls are isolated behind
-                        interfaces defined in PizzaShop.Domain.";
-            guarantees "EF Core DbContext is the sole data access mechanism.
-                        No raw SQL outside of migrations.";
-        }
+        responsibility: "Infrastructure layer. Implements
+                         PizzaShop.Domain.Repositories.IOrderRepository
+                         as specified in PizzaShop.Infrastructure.spec.md,
+                         using Entity Framework Core and PostgreSQL.
+                         Contains the Stripe payment client and SendGrid
+                         email client.";
     }
 
     authored component PizzaShop.Shared {
@@ -803,24 +805,6 @@ trace DataModel {
 ## System-Level Constraints
 
 ```spec
-constraint DomainPurity {
-    scope: [PizzaShop.Domain];
-    rule: "No references to Entity Framework, HttpClient, Blazor,
-           or any infrastructure namespace. Domain depends only on
-           base class library types and its own interfaces.";
-
-    rationale {
-        context "The domain must be testable in isolation and reusable
-                 across different hosting models.";
-        decision "All infrastructure access goes through interfaces
-                  defined in PizzaShop.Domain and implemented in
-                  PizzaShop.Infrastructure.";
-        consequence "Swapping PostgreSQL for another database or Stripe
-                     for another payment provider requires changes only
-                     in PizzaShop.Infrastructure.";
-    }
-}
-
 constraint NullableEnabled {
     scope: all authored components;
     rule: "Nullable reference types are enabled in every project file.
