@@ -19,7 +19,7 @@
 | System | SpecChat |
 | Base spec | SpecChat.spec.md |
 | Target | net10.0 |
-| Spec count | 2 |
+| Spec count | 3 |
 
 This manifest governs the specification collection for SpecChat's own language SDK
 and MCP server. The base spec records the existing components, topology, constraints,
@@ -81,6 +81,7 @@ must reach Executed before this spec can be executed, or "None".
 |---|---|---|---|---|
 | SpecChat.spec.md | Base | Draft | -- | None |
 | feature-realization-workflow.spec.md | Feature | Draft | 1 | SpecChat.spec.md |
+| feature-spec-collection-model.spec.md | Feature | Draft | 1 | SpecChat.spec.md |
 
 ## Execution Order
 
@@ -91,10 +92,14 @@ spec is not tiered; it enters Executed when it has been validated against the so
 ### Tier 1: Depends on the base spec
 
 1. feature-realization-workflow.spec.md (depends on SpecChat.spec.md)
+2. feature-spec-collection-model.spec.md (depends on SpecChat.spec.md)
 
 ## Open Items
 
 - The realization workflow feature spec is filed as
   `feature-realization-workflow.spec.md`. Its analysis is in
   `docs/work-in-progress/realization-workflow/Realization-Workflow-Analysis.md`.
+- The specification collection model is filed as
+  `feature-spec-collection-model.spec.md`. Its LeanUI consumer remains an
+  optional experiment outside the authored product components.
 - Type ownership for realization plans is deferred to a separate amendment spec.
