@@ -203,21 +203,35 @@ neutral model, not its format.
 - No lifecycle transitions performed by these tools.
 - No method-level planning. Method graphs remain an inspection aid.
 
-## 7. Open questions
+## 7. Open questions and recommendations
 
-1. **Where does the feature spec live?** The repository has no base spec or
-   manifest describing SpecChat itself. The feature spec could start one, or
-   attach to an existing collection.
+1. **Where does the feature spec live?** Resolved. SpecChat now has its own
+   collection in `docs/spec-chat/`: `SpecChat.spec.md` (base spec describing the
+   four existing projects, topology, constraints, boundary contract and phases)
+   and `SpecChat.manifest.md`. The feature spec will be
+   `docs/spec-chat/feature-realization-workflow.spec.md`.
 2. **Ownership of type candidates.** The plan leaves entities unassigned to a
-   project. If ownership should be checked, SpecLang needs an explicit way to
-   declare it. That would be a separate language amendment.
-3. **Whole-solution comparison.** Should the exporter accept a `.slnx` and report
-   all projects in one snapshot?
-4. **Severity of unplanned references.** Warning, error or policy-dependent.
-5. **Relationship to `GenerateScaffold`.** Extend it, delegate to a shared
-   projection, or keep both.
-6. **Second example.** PizzaShop or another collection should exercise the
-   workflow before the feature is accepted.
+   project. **Recommendation:** keep types unassigned in this feature and report
+   them as planned without checking ownership. Declaring ownership needs a
+   SpecLang amendment; file it separately once the plan has been used on more
+   than one collection.
+3. **Whole-solution comparison.** **Recommendation:** yes. Accept a `.slnx` and
+   report every listed project in one snapshot. Project references are a
+   solution-level property, so a per-project snapshot cannot detect a missing
+   or unplanned edge on its own.
+4. **Severity of unplanned references.** **Recommendation:** an observed
+   reference that matches a `deny` rule is an error. An observed reference with
+   no matching `allow` or `deny` is a warning. An `allow` rule with no observed
+   reference is informational. This follows the topology as written and does not
+   need new language.
+5. **Relationship to `GenerateScaffold`.** **Recommendation:** move the
+   projection into a shared model in `SpecChat.Language` (or a new library if
+   review prefers to keep the SDK purely linguistic), and make `GenerateScaffold`
+   delegate to it. Fix the ignored `path` bug as part of that change, with a
+   focused regression test.
+6. **Second example.** **Recommendation:** use PizzaShop. It is an existing
+   collection with more components than TodoApp, so it exercises the projection
+   and comparison on a larger topology before acceptance.
 
 ## 8. Risks
 
@@ -231,8 +245,8 @@ neutral model, not its format.
 
 ## 9. Recommended next steps
 
-1. Resolve the open questions in section 7, starting with where the feature spec
-   lives.
+1. Review the recommendations in section 7 and the new base spec in
+   `docs/spec-chat/`.
 2. Draft the feature spec: purpose, component additions (5.1 to 5.5), test
    obligations and an example based on TodoApp.
 3. After review, implement on a separate branch, reusing the experiment's
