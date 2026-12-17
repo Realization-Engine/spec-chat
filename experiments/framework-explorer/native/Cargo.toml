@@ -1,0 +1,7 @@
+[package]
+name = "specchat-native-preview"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ferroui-view = { path = "../../../../FerroUI/src/FerroUI.View", features = ["vello","xaml"] }

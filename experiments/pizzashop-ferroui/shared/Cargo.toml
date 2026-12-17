@@ -1,0 +1,13 @@
+[package]
+name = "pizzashop-shared"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# PizzaShop.Shared: DTOs, enums, and route constants. References no host and
+# not the domain (topology deny rules).
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"

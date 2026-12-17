@@ -1,0 +1,8 @@
+[package]
+name = "pizzashop-domain"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# PizzaShop.Domain is a pure library: no dependencies, no IO.
+[dependencies]

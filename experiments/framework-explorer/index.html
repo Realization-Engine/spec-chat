@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpecChat · Framework Explorer</title><link rel="stylesheet" href="ui.css"><script type="module" src="ui.js"></script></head>
+<body><header><h1>SpecChat <span>/ Framework Explorer</span></h1><label>Collection <select id="catalog"></select></label><a href="/realization" id="realizationLink">Realization plan</a><a href="/class-graph">C# code graph</a></header>
+<p role="status" id="status">Opening repository…</p>
+<main><aside><h2>Inventory</h2><nav id="inventory"></nav></aside>
+<section><h2 id="title">Specification</h2><p id="meta"></p>
+<div class="tools"><button id="mapTab">Topology</button><button id="leanTab">LeanUI cards</button><button id="ferroTab">FerroUI controls</button></div>
+<div id="map"></div><iframe hidden title="LeanUI presentation" sandbox="allow-same-origin" id="frame"></iframe>
+<div hidden id="designer"><div class="tools"><a id="download" download="Specification.xaml">Download XAML</a><a id="graph" download="Specification.graph.json">Download LeanUI graph</a></div><div id="tree"></div></div>
+<h3>Explicit Markdown references</h3><div id="references"></div>
+<h3>Diagnostics</h3><div id="issues"></div></section>
+<aside id="inspector"><h2 id="selected">Source inspector</h2><div id="details"></div><h3>Original Markdown</h3><pre id="source" tabindex="0"></pre></aside></main></body></html>

@@ -55,3 +55,8 @@ nunit-*.xml
 /src/MCPServer/DotNet/.vs
 /src/MCPServer/DotNet/Docs/Specs/.vs
 /.vs
+/src/MCPServer/DotNet/examples/TodoApp/todos.json
+/experiments/todo-ferroui/target/
+/experiments/todo-ferroui/todos.json
+/experiments/pizzashop-ferroui/target/
+/experiments/pizzashop-ferroui/*.db*

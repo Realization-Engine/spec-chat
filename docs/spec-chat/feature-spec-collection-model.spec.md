@@ -80,10 +80,11 @@ authoritative.
 
 ## Collection Snapshot JSON
 
-The JSON contract has a required integer `schemaVersion`, initially `1`.
+The loader accepts a repository root and a manifest path relative to that
+root. The JSON contract has a required integer `schemaVersion`, initially `1`.
 Paths in the snapshot are normalized repository-relative paths using `/`,
-independent of the host operating system. The model contains no absolute
-filesystem paths.
+independent of the host operating system. Invalid or absolute input paths are
+not emitted as paths, and no file outside the repository root is read.
 
 ```json
 {
@@ -201,14 +202,15 @@ The v1 status values are:
 
 | Field | Values |
 |---|---|
-| `availability` | `available`, `missing`, `invalidPath` |
+| `availability` | `available`, `missing`, `unreadable`, `invalidPath` |
 | `parseStatus` | `complete`, `partial`, `failed`, `notAttempted` |
 | `targetStatus` | `inCollection`, `missing`, `outsideCollection` |
 | `verification` | `unverified` |
 
 Inventory entries, declarations, diagnostics, and references retain source
 order. Dependencies and document references resolve relative to the manifest
-directory, then serialize as repository-relative paths.
+directory, then serialize as repository-relative paths. `path` is null only
+when the input path cannot safely be represented within the repository root.
 
 `availability` distinguishes an available document from a missing inventory
 entry. `parseStatus` distinguishes a complete parse from a partial parse.
@@ -227,7 +229,8 @@ Markdown references. External URLs are not collection references.
 
 ```spec
 contract ReadSpecCollection {
-    requires manifestPath != "";
+    requires repositoryRoot != "";
+    requires manifestRelativePath != "";
     ensures result.schemaVersion >= 1;
     guarantees "The collection is derived from the manifest and listed
                 specification files using SpecChat.Language.";

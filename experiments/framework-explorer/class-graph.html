@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecChat / C# Code Graph</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script type="module" src="/class-graph.js"></script>
+</head>
+<body class="class-graph">
+  <header>
+    <h1>SpecChat <span>/ C# Code Graph</span></h1>
+    <a href="/">Specifications</a>
+  </header>
+  <p id="status" role="status">Opening Roslyn snapshot...</p>
+  <main>
+    <section>
+      <h2>Observed C# relationships</h2>
+      <div class="tools">
+        <label>View <select id="viewMode" disabled><option value="type">Types</option><option value="method">Method calls</option></select></label>
+        <label id="methodSearch" hidden>Find method <input type="search" id="methodFilter"></label>
+        <label><span id="focusLabel">Focus type</span> <select id="focusNode" disabled></select></label>
+        <a id="downloadCanvas" download="ClassNeighborhood.leanui-sln.json" hidden>Download LeanUI canvas</a>
+      </div>
+      <p id="methodNotice" hidden>Direct calls resolved statically in the analyzed project. These are not a runtime trace.</p>
+      <div id="map" role="region" aria-label="Code diagram" tabindex="0"></div>
+      <h3 id="relationshipTitle">Direct relationships</h3>
+      <div id="relationships"></div>
+      <details id="diagnosticPanel" hidden>
+        <summary>Snapshot diagnostics</summary>
+        <ul id="diagnostics"></ul>
+      </details>
+    </section>
+    <aside id="inspector">
+      <h2>Source evidence</h2>
+      <div id="evidence" aria-live="polite"></div>
+    </aside>
+  </main>
+</body>
+</html>

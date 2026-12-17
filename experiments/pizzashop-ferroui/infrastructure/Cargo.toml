@@ -1,0 +1,11 @@
+[package]
+name = "pizzashop-infrastructure"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# PizzaShop.Infrastructure: SQLite persistence, the simulated PayGate, the
+# notification outbox, and the system clock. References only the domain.
+[dependencies]
+pizzashop-domain = { path = "../domain" }
+rusqlite = { version = "0.37", features = ["bundled"] }

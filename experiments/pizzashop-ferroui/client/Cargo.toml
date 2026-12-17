@@ -1,0 +1,24 @@
+[package]
+name = "pizzashop-client"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "pizzashop-client"
+path = "src/main.rs"
+
+# PizzaShop.Client: the FerroUI desktop client. Its only PizzaShop dependency
+# is the shared crate (RustTopologyByCrates).
+[dependencies]
+pizzashop-shared = { path = "../shared" }
+serde = "1"
+ureq = { version = "3", default-features = false, features = ["json"] }
+# FerroUI is consumed from a checkout beside this SpecChat repository, the same
+# convention as experiments/framework-explorer/native.
+ferroui-base = { path = "../../../../FerroUI/src/FerroUI.Base" }
+ferroui-controls = { path = "../../../../FerroUI/src/FerroUI.Controls" }
+ferroui-view = { path = "../../../../FerroUI/src/FerroUI.View", features = ["vello"] }

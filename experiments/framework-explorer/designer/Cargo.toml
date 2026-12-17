@@ -1,0 +1,8 @@
+[package]
+name = "specchat-designer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ferroui-designer-core = { path = "../../../../FerroUI/src/FerroUI.Designer.Core" }
+serde_json = "1"

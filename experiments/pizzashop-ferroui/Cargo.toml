@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["domain", "shared", "infrastructure", "api", "client"]
+# The client needs a FerroUI checkout and a long first build; the rest does not.
+default-members = ["domain", "shared", "infrastructure", "api"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false

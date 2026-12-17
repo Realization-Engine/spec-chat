@@ -1,0 +1,45 @@
+* { box-sizing: border-box }
+body { margin:0; background:#f4f5f1; color:#172e33; font:15px/1.45 "Segoe UI",sans-serif }
+header { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; background:#183c41; color:white; padding:1.2rem 2rem }
+h1 {font-size:1.4rem;margin:0} h1 span {font-weight:400;color:#c6ddd8}
+header a {color:#e2f0e9}
+h2 {font-size:1.1rem;margin:0 0 .7rem} h3 {font-size:.95rem}
+label {display:flex; gap:1rem; align-items:center;max-width:100%}
+button,select,a {font:inherit;color:#174549}
+button,select {border:1px solid #b1c2bf;background:white;padding:.45rem .7rem;border-radius:.35rem;cursor:pointer}
+select {min-width:0;max-width:min(56vw,620px)}
+button[aria-pressed=true] {background:#174549;color:white}
+#status {padding:.5rem 2rem;margin:0;background:#e3ece6}
+main {display:grid;grid-template-columns:minmax(150px,17%) minmax(340px,1fr) minmax(270px,29%);gap:1px;background:#cdd8d2}
+main>section,aside {min-width:0;background:#fff;padding:1.1rem}
+aside nav button {display:block;text-align:left;width:100%;overflow-wrap:anywhere;margin-bottom:.5rem}
+.tools {display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.75rem 0}
+#frame,#map {width:100%;height:60vh;border:1px solid #c6d3ce;background:#f3f7f5;overflow:auto}
+#map svg {display:block} #map g[role=button] {cursor:pointer}
+#tree {max-height:58vh;overflow:auto;font:13px/1.6 Consolas,monospace} #tree ul {padding-left:1rem;border-left:1px solid #ccd8d7;list-style:none}
+#tree button {font-size:12px;max-width:100%;text-align:left}
+#details {max-height:32vh;overflow:auto} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 Consolas,monospace}
+#source {background:#f2f5f2;padding:.7rem;max-height:57vh;overflow:auto}
+.line {display:block}.line.active {background:#ffdf94}
+#issues button {margin:.2rem;text-align:left} summary {cursor:pointer}
+.class-graph main {grid-template-columns:minmax(0,1fr) minmax(250px,29%)}
+.class-graph label[hidden] {display:none}
+.class-graph input[type=search] {min-width:0;font:inherit;border:1px solid #b1c2bf;border-radius:.35rem;padding:.45rem .7rem}
+.class-graph #map {height:auto;max-height:58vh;overscroll-behavior:contain}
+.class-graph #map text {fill:#203f42;font-size:13px}
+.class-graph #map .node-kind,.class-graph #map .edge-label {font-size:11px}
+.class-graph #map .edge-label {paint-order:stroke;stroke:#f3f7f5;stroke-width:3px}
+.class-graph .type-edge {cursor:pointer}
+.class-graph #relationships button {margin:.2rem;text-align:left;overflow-wrap:anywhere}
+.class-graph #inspector {align-self:start;position:sticky;top:0;overflow-wrap:anywhere}
+.realization main {grid-template-columns:minmax(0,1fr) minmax(250px,29%)}
+.realization #map {height:auto;max-height:58vh;overscroll-behavior:contain}
+.realization #map svg {display:block}
+.realization #map path,.realization #map g[role=button] {cursor:pointer}
+.realization section li {margin:.3rem 0;overflow-wrap:anywhere}
+.realization section li button {text-align:left;overflow-wrap:anywhere}
+.realization #inspector {align-self:start;position:sticky;top:0;overflow-wrap:anywhere}
+@media(max-width:980px){main{grid-template-columns:minmax(150px,22%) 1fr}#inspector{grid-column:1/-1}}
+@media(max-width:980px){.class-graph main{grid-template-columns:minmax(0,1fr)}.class-graph #inspector{position:static}}
+@media(max-width:980px){.realization main{grid-template-columns:minmax(0,1fr)}.realization #inspector{position:static}}
+@media(max-width:620px){main{display:block}header{padding:1rem}aside nav{max-height:170px;overflow:auto}#map,#frame{height:55vh}}

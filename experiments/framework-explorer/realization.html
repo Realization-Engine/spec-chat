@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecChat / Realization Plan</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script type="module" src="/realization.js"></script>
+</head>
+<body class="realization">
+  <header><h1>SpecChat <span>/ Realization Plan</span></h1><a href="/">Specifications</a></header>
+  <p id="status" role="status">Reading SpecLang...</p>
+  <main>
+    <section>
+      <h2>Proposed structure from SpecLang</h2>
+      <p id="boundary"></p>
+      <a id="download" download="RealizationPlan.leanui-sln.json" hidden>Download LeanUI canvas</a>
+      <div id="map" role="region" aria-label="Planned realization candidates" tabindex="0"></div>
+      <h3>Project candidates</h3><div id="projects"></div>
+      <h3>UI page candidates</h3><div id="pages"></div>
+      <h3>Visualization candidates</h3><div id="visualizations"></div>
+      <h3>Unassigned candidates and obligations</h3><div id="candidates"></div>
+      <h3>Dependency policies</h3><div id="policies"></div>
+      <h3>Comparison with C#</h3><div id="comparison"></div>
+      <h3>Comparison with XAML</h3><div id="uiComparison"></div>
+      <details id="diagnosticPanel" hidden><summary>SpecLang diagnostics</summary><ul id="diagnostics"></ul></details>
+    </section>
+    <aside id="inspector"><h2>Specification source</h2><div id="evidence"></div></aside>
+  </main>
+</body>
+</html>

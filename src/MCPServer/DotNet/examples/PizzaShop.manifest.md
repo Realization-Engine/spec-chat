@@ -81,7 +81,7 @@ Format:
 | Module spec | Bounded module detail with an explicit contract seam and verification obligations | PizzaShop.Domain.spec.md |
 | Feature spec | New capability: component additions, entities, constraints, tests | (none yet) |
 | Bug spec | Source gap the spec identifies: current vs. specified behavior, acceptance criteria | (none yet) |
-| Decision spec | Conflict between spec and source: options, trade-offs, recommendation | (none yet) |
+| Decision spec | Conflict between spec and source: options, trade-offs, recommendation | decision-pizzashop-rust-realization.spec.md |
 | Amendment | Base spec correction without new capability | (none yet) |
 | Manifest | Root document binding a spec collection | PizzaShop.manifest.md |
 
@@ -118,6 +118,7 @@ Format:
 | PizzaShop.Shared.spec.md | Module | Draft | 2 | PizzaShop.spec.md |
 | PizzaShop.Api.spec.md | Module | Draft | 4 | PizzaShop.spec.md, PizzaShop.Domain.spec.md, PizzaShop.Infrastructure.spec.md, PizzaShop.Shared.spec.md |
 | PizzaShop.Client.spec.md | Module | Draft | 3 | PizzaShop.spec.md, PizzaShop.Domain.spec.md, PizzaShop.Shared.spec.md |
+| decision-pizzashop-rust-realization.spec.md | Decision | Draft | 5 | PizzaShop.spec.md, PizzaShop.Domain.spec.md, PizzaShop.Shared.spec.md, PizzaShop.Api.spec.md, PizzaShop.Client.spec.md, PizzaShop.Infrastructure.spec.md |
 
 ## Execution Order
 
@@ -151,6 +152,13 @@ each while preserving the system-level contracts and boundaries.
 ### Tier 4: API module (Draft)
 
 8. PizzaShop.Api.spec.md (depends on PizzaShop.spec.md, PizzaShop.Domain.spec.md, PizzaShop.Infrastructure.spec.md, and PizzaShop.Shared.spec.md)
+
+### Tier 5: Alternative realization decision (Draft)
+
+The Rust and FerroUI realization keeps every module's behavior and replaces
+its technology. It follows all module specs because it realizes each of them.
+
+9. decision-pizzashop-rust-realization.spec.md (depends on PizzaShop.spec.md and all five module specs)
 
 ## Open Items
 

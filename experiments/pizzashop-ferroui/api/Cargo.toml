@@ -1,0 +1,19 @@
+[package]
+name = "pizzashop-api"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# PizzaShop.Api: the HTTP host. References domain, infrastructure, and shared.
+[dependencies]
+pizzashop-domain = { path = "../domain" }
+pizzashop-infrastructure = { path = "../infrastructure" }
+pizzashop-shared = { path = "../shared" }
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+serde_json = "1"

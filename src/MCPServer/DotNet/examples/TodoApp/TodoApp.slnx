@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TodoApp.Console/TodoApp.Console.csproj" />
+    <Project Path="src/TodoApp.Domain/TodoApp.Domain.csproj" />
+    <Project Path="src/TodoApp.Persistence/TodoApp.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TodoApp.Domain.Tests/TodoApp.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

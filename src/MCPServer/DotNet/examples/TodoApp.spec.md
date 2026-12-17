@@ -1,14 +1,14 @@
-﻿# TodoApp -- System Specification
+# TodoApp -- System Specification
 
 ## Tracking
 
 | Field | Value |
 |---|---|
 | Created | 2026-04-05 |
-| State | Reviewed |
+| State | Executed |
 | Reviewed | 2026-04-06 |
-| Approved | |
-| Executed | |
+| Approved | 2026-12-17 |
+| Executed | 2026-12-17 |
 | Verified | |
 | Dependencies | None (base system specification) |
 
@@ -54,7 +54,7 @@ system TodoApp {
     authored component TodoApp.Domain {
         kind: library;
         path: "src/TodoApp.Domain";
-        status: new;
+        status: existing;
         responsibility: "Domain logic. Defines TodoItem, the repository
                          interface, and the service that implements
                          add, complete, delete, and list operations.
@@ -64,7 +64,7 @@ system TodoApp {
     authored component TodoApp.Persistence {
         kind: library;
         path: "src/TodoApp.Persistence";
-        status: new;
+        status: existing;
         responsibility: "JSON file persistence. Implements the repository
                          interface from TodoApp.Domain using
                          System.Text.Json. Reads and writes a single
@@ -74,7 +74,7 @@ system TodoApp {
     authored component TodoApp.Console {
         kind: application;
         path: "src/TodoApp.Console";
-        status: new;
+        status: existing;
         responsibility: "Console host. Renders the numbered menu,
                          reads user input, delegates to TodoApp.Domain,
                          and wires the dependency injection root.";
@@ -83,7 +83,7 @@ system TodoApp {
     authored component TodoApp.Domain.Tests {
         kind: library;
         path: "tests/TodoApp.Domain.Tests";
-        status: new;
+        status: existing;
         responsibility: "Unit tests for TodoApp.Domain. Verifies add,
                          complete, delete, list, and ID-never-reused
                          rules using xUnit.";

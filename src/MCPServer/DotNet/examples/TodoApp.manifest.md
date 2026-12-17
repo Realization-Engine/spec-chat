@@ -1,4 +1,4 @@
-﻿# TodoApp -- System Manifest
+# TodoApp -- System Manifest
 
 ## Tracking
 
@@ -93,7 +93,7 @@ Format:
 
 | Filename | Type | State | Tier | Dependencies |
 |---|---|---|---|---|
-| TodoApp.spec.md | Base | Reviewed | -- | None |
+| TodoApp.spec.md | Base | Executed | -- | None |
 
 ## Execution Order
 
