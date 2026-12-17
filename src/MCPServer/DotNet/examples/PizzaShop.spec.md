@@ -20,13 +20,15 @@ Data is stored in PostgreSQL using Entity Framework Core.
 
 An admin interface provides order management and sales analytics.
 
-This is the root system specification. It owns system-level wiring, topology,
-cross-module workflows, deployment, and solution structure. The
-`PizzaShop.Domain` and `PizzaShop.Infrastructure` module specifications detail
-the order-repository seam: `PizzaShop.Domain.spec.md` owns the contract and
-`PizzaShop.Infrastructure.spec.md` references it and defines adapter
-verification obligations. This is a pilot; domain entities and the remaining
-module details stay here for now.
+This is the root system specification. It owns context, module boundaries and
+topology, cross-module workflows, global constraints and package policy,
+release phases, deployment, and solution structure. Module-owned data and
+interfaces are defined once in their module specifications:
+`PizzaShop.Domain.spec.md`, `PizzaShop.Infrastructure.spec.md`,
+`PizzaShop.Shared.spec.md`, `PizzaShop.Api.spec.md`, and
+`PizzaShop.Client.spec.md`. Domain and Infrastructure establish the order
+repository seam; the other module specs own the wire DTO boundary, API host
+constraints, and client pages and visualizations.
 
 In dev and test environments, two companion test harness subsystems (PayGate
 and SendGate) stand in for Stripe and SendGrid respectively, allowing
@@ -158,65 +160,47 @@ system PizzaShop {
         kind: library;
         path: "src/PizzaShop.Domain";
         status: new;
-        responsibility: "Domain model. Defines entities (Pizza, Topping,
-                         Order, Customer), enums, and domain services.
-                         Owns IOrderRepository as specified in
-                         PizzaShop.Domain.spec.md. No infrastructure or UI
-                         concerns.";
+        responsibility: "Pizza, customer and order domain module. Its data
+                         model, invariants, repository contract, and
+                         verification obligations are in
+                         PizzaShop.Domain.spec.md.";
     }
 
     authored component PizzaShop.Infrastructure {
         kind: library;
         path: "src/PizzaShop.Infrastructure";
         status: new;
-        responsibility: "Infrastructure layer. Implements
-                         PizzaShop.Domain.Repositories.IOrderRepository
-                         as specified in PizzaShop.Infrastructure.spec.md,
-                         using Entity Framework Core and PostgreSQL.
-                         Contains the Stripe payment client and SendGrid
-                         email client.";
+        responsibility: "Persistence and external-service adapter module.
+                         Its IOrderRepository implementation and verification
+                         obligations are in PizzaShop.Infrastructure.spec.md.";
     }
 
     authored component PizzaShop.Shared {
         kind: library;
         path: "src/PizzaShop.Shared";
         status: existing;
-        responsibility: "DTOs and API contracts shared between the Blazor
-                         client and the Web API. Contains request and response
-                         models, validation attributes, and route constants.";
-        contract {
-            guarantees "No domain entity references. All types are plain DTOs
-                        suitable for JSON serialization.";
-        }
-
-        rationale {
-            context "The Blazor WASM client and API must agree on request
-                     and response shapes without sharing domain entities.";
-            decision "A dedicated shared library holds DTOs, extracted from
-                      the prototype built during discovery.";
-            consequence "Both Client and Api reference PizzaShop.Shared but
-                         neither depends on PizzaShop.Domain directly across
-                         the network boundary.";
-        }
+        responsibility: "DTOs and API wire models shared by the Blazor client
+                         and Web API. Its boundary and verification obligations
+                         are in PizzaShop.Shared.spec.md.";
     }
 
     authored component PizzaShop.Api {
         kind: "api-host";
         path: "src/PizzaShop.Api";
         status: new;
-        responsibility: "ASP.NET Web API host. Exposes REST endpoints for
-                         menu browsing, order placement, payment processing,
-                         and admin operations. Wires dependency injection.";
+        responsibility: "ASP.NET Web API host. Its statelessness constraint
+                         and verification obligations are in
+                         PizzaShop.Api.spec.md. System operation contracts
+                         remain in this root specification.";
     }
 
     authored component PizzaShop.Client {
         kind: "blazor-wasm-host";
         path: "src/PizzaShop.Client";
         status: new;
-        responsibility: "Blazor WebAssembly frontend. Renders the menu,
-                         pizza builder, cart, checkout flow, order tracking,
-                         and admin dashboard. Communicates with the API
-                         via HttpClient.";
+        responsibility: "Blazor WebAssembly frontend. Its pages,
+                         visualizations, and verification obligations are in
+                         PizzaShop.Client.spec.md.";
     }
 
     authored component PizzaShop.Domain.Tests {
@@ -224,8 +208,18 @@ system PizzaShop {
         path: "tests/PizzaShop.Domain.Tests";
         status: new;
         responsibility: "Unit tests for PizzaShop.Domain. Verifies domain
-                         service logic, entity invariants, and price
-                         calculations using xUnit.";
+                         service logic, entity invariants, pricing, and the
+                         repository contract using a test adapter.";
+    }
+
+    authored component PizzaShop.Infrastructure.Tests {
+        kind: tests;
+        path: "tests/PizzaShop.Infrastructure.Tests";
+        status: new;
+        responsibility: "PostgreSQL persistence conformance and
+                         PayGate/SendGate adapter integration tests for
+                         PizzaShop.Infrastructure, specified in
+                         PizzaShop.Infrastructure.spec.md.";
     }
 
     authored component PizzaShop.Client.Tests {
@@ -234,7 +228,7 @@ system PizzaShop {
         status: new;
         responsibility: "Component tests for PizzaShop.Client. Verifies
                          Blazor component rendering and interaction using
-                         bUnit.";
+                         bUnit, as specified in PizzaShop.Client.spec.md.";
     }
 
     consumed component EntityFrameworkCore {
@@ -259,7 +253,8 @@ system PizzaShop {
         source: nuget("xunit");
         version: "2.*";
         responsibility: "Unit testing framework.";
-        used_by: [PizzaShop.Domain.Tests, PizzaShop.Client.Tests];
+        used_by: [PizzaShop.Domain.Tests, PizzaShop.Infrastructure.Tests,
+                  PizzaShop.Client.Tests];
     }
 
     consumed component bunit {
@@ -311,176 +306,9 @@ system PizzaShop {
 }
 ```
 
-## Data Specification
+## Domain Model
 
-### Enums
-
-The domain uses four enums to constrain status values, pizza configuration
-options, and topping classification.
-
-```spec
-enum OrderStatus {
-    Pending: "Order created but not yet confirmed",
-    Confirmed: "Payment received, order queued for preparation",
-    Preparing: "Kitchen staff are assembling the pizza",
-    Baking: "Pizza is in the oven",
-    Ready: "Pizza is boxed and awaiting pickup or delivery",
-    OutForDelivery: "Driver has left with the order",
-    Delivered: "Customer has received the order",
-    Cancelled: "Order was cancelled before preparation"
-}
-
-enum PizzaSize {
-    Small: "10 inch, serves 1",
-    Medium: "12 inch, serves 2",
-    Large: "14 inch, serves 3",
-    ExtraLarge: "18 inch, serves 4"
-}
-
-enum CrustType {
-    Thin: "Crispy thin crust",
-    Classic: "Traditional hand-tossed",
-    ThickCrust: "Deep dish style",
-    Stuffed: "Cheese-stuffed crust"
-}
-
-enum ToppingCategory {
-    Meat: "Animal protein toppings",
-    Vegetable: "Plant-based toppings",
-    Cheese: "Additional cheese varieties",
-    Sauce: "Sauce drizzles and bases"
-}
-```
-
-### Entities
-
-The domain model centers on orders that reference pizzas and toppings.
-Customers can be guests with minimal information or registered users
-with saved addresses.
-
-```spec
-entity Customer {
-    id: int;
-    email: string @pattern("^[\\w.-]+@[\\w.-]+\\.\\w+$")
-                  @confidence(high);
-    name: string;
-    phone: string? @reason("Optional because guest checkout requires
-                            only an email address.");
-    addresses: Address[];
-
-    invariant "email required": email != "";
-    invariant "name required": name != "";
-}
-
-entity Address {
-    id: int;
-    street: string;
-    city: string;
-    state: string;
-    zipCode: string @pattern("^\\d{5}(-\\d{4})?$");
-
-    invariant "street required": street != "";
-    invariant "city required": city != "";
-    invariant "zip format": zipCode != "";
-}
-
-entity Pizza {
-    id: int;
-    name: string @confidence(high);
-    description: string;
-    basePrice: double @range(5.99..49.99) @confidence(medium);
-    size: PizzaSize @default(Medium);
-    crust: CrustType @default(Classic);
-    isAvailable: bool @default(true);
-
-    invariant "name required": name != "";
-    invariant "positive price": basePrice > 0;
-
-    rationale "basePrice" {
-        context "Each pizza has a base price before topping surcharges.
-                 The final item price is base plus the sum of selected
-                 topping prices, scaled by pizza size.";
-        decision "Price is a double rather than a decimal type because
-                  SpecLang uses double as its numeric type. The
-                  implementation maps this to decimal in C#.";
-        consequence "All price arithmetic in the domain service uses
-                     decimal to avoid floating-point rounding issues.";
-    }
-}
-
-entity Topping {
-    id: int;
-    name: string;
-    price: double @range(0.50..4.99);
-    category: ToppingCategory;
-    isAvailable: bool @default(true);
-
-    invariant "name required": name != "";
-    invariant "positive price": price > 0;
-}
-
-entity OrderItem {
-    id: int;
-    pizzaId: int;
-    size: PizzaSize;
-    crust: CrustType;
-    toppings: Topping[];
-    quantity: int @range(1..20) @default(1);
-    itemPrice: double;
-
-    invariant "valid quantity": quantity >= 1;
-    invariant "positive price": itemPrice > 0;
-    invariant "pizza reference": pizzaId > 0;
-}
-
-entity Order {
-    id: int;
-    customerId: int;
-    items: OrderItem[];
-    status: OrderStatus @default(Pending);
-    totalPrice: double;
-    deliveryAddress: Address;
-    createdAt: string;
-    completedAt: string?;
-    cancellationReason: string?;
-
-    invariant "has items": count(items) >= 1;
-    invariant "positive total": totalPrice > 0;
-    invariant "customer reference": customerId > 0;
-    invariant "delivered has timestamp":
-        status == Delivered implies completedAt != null;
-    invariant "cancelled has reason":
-        status == Cancelled implies cancellationReason != null;
-
-    rationale "status lifecycle" {
-        context "Orders move through a fixed set of states from
-                 Pending to Delivered or Cancelled.";
-        decision "OrderStatus enum enforces the allowed values.
-                  The domain service validates that transitions
-                  follow the allowed sequence.";
-        consequence "Invalid transitions (e.g., Delivered to Preparing)
-                     are rejected by the domain service before
-                     reaching the database.";
-    }
-}
-```
-
-### Refinements
-
-Specialty pizzas are pre-configured recipes with fixed toppings.
-Customers can still adjust the size and crust, but the topping list
-is predetermined.
-
-```spec
-refines Pizza as SpecialtyPizza {
-    recipeToppings: Topping[];
-    isSignature: bool @default(false);
-
-    invariant "has recipe": count(recipeToppings) >= 2;
-    invariant "signature requires four":
-        isSignature == true implies count(recipeToppings) >= 4;
-}
-```
+The complete domain data model, including its enums, entities, and refinement, is owned by [PizzaShop.Domain.spec.md](PizzaShop.Domain.spec.md#data-specification). The root specification retains only system-level contracts and cross-module references to these concepts.
 
 ## Contracts
 
@@ -560,14 +388,21 @@ topology Dependencies {
     allow PizzaShop.Client -> PizzaShop.Shared;
     allow PizzaShop.Infrastructure -> PizzaShop.Domain;
     allow PizzaShop.Domain.Tests -> PizzaShop.Domain;
+    allow PizzaShop.Infrastructure.Tests -> PizzaShop.Infrastructure;
+    allow PizzaShop.Infrastructure.Tests -> PizzaShop.Domain;
     allow PizzaShop.Client.Tests -> PizzaShop.Client;
     allow PizzaShop.Client.Tests -> PizzaShop.Shared;
 
     deny PizzaShop.Domain -> PizzaShop.Infrastructure;
     deny PizzaShop.Domain -> PizzaShop.Api;
+    deny PizzaShop.Domain.Tests -> PizzaShop.Infrastructure;
     deny PizzaShop.Client -> PizzaShop.Domain;
     deny PizzaShop.Client -> PizzaShop.Infrastructure;
+    deny PizzaShop.Client.Tests -> PizzaShop.Domain;
+    deny PizzaShop.Client.Tests -> PizzaShop.Infrastructure;
     deny PizzaShop.Shared -> PizzaShop.Domain;
+    deny PizzaShop.Shared -> PizzaShop.Api;
+    deny PizzaShop.Shared -> PizzaShop.Client;
 
     invariant "domain is a pure library":
         PizzaShop.Domain.kind == library;
@@ -615,6 +450,7 @@ flowchart LR
     Infra["PizzaShop.Infrastructure<br/><i>library</i>"]:::authored
     Shared["PizzaShop.Shared<br/><i>library</i>"]:::authored
     DTests["PizzaShop.Domain.Tests<br/><i>tests</i>"]:::tests
+    ITests["PizzaShop.Infrastructure.Tests<br/><i>tests</i>"]:::tests
     CTests["PizzaShop.Client.Tests<br/><i>tests</i>"]:::tests
     Stripe["Stripe"]:::external
     SendGrid["SendGrid"]:::external
@@ -631,20 +467,32 @@ flowchart LR
     Infra -.->|"REST/HTTPS (dev/test)"| PayGate
     Infra -.->|"REST/HTTPS (dev/test)"| SendGate
     DTests --> Domain
+    ITests --> Infra
+    ITests --> Domain
     CTests --> Client
     CTests --> Shared
 
     Domain -..->|"DENIED"| Infra
     Domain -..->|"DENIED"| Api
+    DTests -..->|"DENIED"| Infra
     Client -..->|"DENIED"| Domain
     Client -..->|"DENIED"| Infra
+    CTests -..->|"DENIED"| Domain
+    CTests -..->|"DENIED"| Infra
     Shared -..->|"DENIED"| Domain
+    Shared -..->|"DENIED"| Api
+    Shared -..->|"DENIED"| Client
 
-    linkStyle 12 stroke:#FF0000,stroke-dasharray:5
-    linkStyle 13 stroke:#FF0000,stroke-dasharray:5
     linkStyle 14 stroke:#FF0000,stroke-dasharray:5
     linkStyle 15 stroke:#FF0000,stroke-dasharray:5
     linkStyle 16 stroke:#FF0000,stroke-dasharray:5
+    linkStyle 17 stroke:#FF0000,stroke-dasharray:5
+    linkStyle 18 stroke:#FF0000,stroke-dasharray:5
+    linkStyle 19 stroke:#FF0000,stroke-dasharray:5
+    linkStyle 20 stroke:#FF0000,stroke-dasharray:5
+    linkStyle 21 stroke:#FF0000,stroke-dasharray:5
+    linkStyle 22 stroke:#FF0000,stroke-dasharray:5
+    linkStyle 23 stroke:#FF0000,stroke-dasharray:5
 ```
 
 ## Phases
@@ -710,12 +558,18 @@ phase ClientShell {
 }
 
 phase Testing {
-    requires: DomainModel, DataAccess;
-    produces: [PizzaShop.Domain.Tests, PizzaShop.Client.Tests];
+    requires: DomainModel, DataAccess, ClientShell;
+    produces: [PizzaShop.Domain.Tests, PizzaShop.Infrastructure.Tests,
+               PizzaShop.Client.Tests];
 
     gate DomainTests {
         command: "dotnet test tests/PizzaShop.Domain.Tests";
         expects: "all tests pass", pass >= 30;
+    }
+
+    gate InfrastructureTests {
+        command: "dotnet test tests/PizzaShop.Infrastructure.Tests";
+        expects: "all tests pass";
     }
 
     gate ClientTests {
@@ -760,6 +614,7 @@ flowchart TB
     DA --> AH
     DM --> T
     DA --> T
+    CS --> T
     AH --> I
     CS --> I
     T --> I
@@ -815,28 +670,9 @@ constraint NullableEnabled {
                setup requires it.";
 }
 
-constraint ApiStateless {
-    scope: [PizzaShop.Api];
-    rule: "API controllers are stateless. No static mutable fields, no
-           in-memory caches, no session state. All state lives in the
-           database or in scoped DI services.";
-
-    rationale "Stateless API instances enable horizontal scaling behind
-               a load balancer without sticky sessions.";
-}
-
-constraint SharedDtoOnly {
-    scope: [PizzaShop.Shared];
-    rule: "Contains only DTOs, enums, constants, and validation attributes.
-           No business logic, no service interfaces, no entity types.";
-
-    rationale "The Shared library crosses the network boundary. Keeping it
-               limited to serializable types prevents accidental coupling
-               between client and server internals.";
-}
-
 constraint TestNaming {
-    scope: [PizzaShop.Domain.Tests, PizzaShop.Client.Tests];
+    scope: [PizzaShop.Domain.Tests, PizzaShop.Infrastructure.Tests,
+            PizzaShop.Client.Tests];
     rule: "Test methods follow MethodName_Scenario_ExpectedResult naming.
            Test classes mirror the source class name with a Tests suffix.";
 
@@ -906,7 +742,8 @@ dotnet solution PizzaShop {
     }
 
     folder "tests" {
-        projects: [PizzaShop.Domain.Tests, PizzaShop.Client.Tests];
+        projects: [PizzaShop.Domain.Tests, PizzaShop.Infrastructure.Tests,
+                   PizzaShop.Client.Tests];
     }
 
     rationale {
@@ -941,12 +778,13 @@ flowchart TB
     API["PizzaShop.Api<br/><i>startup</i>"]:::proj
     CLIENT["PizzaShop.Client"]:::proj
     DT["PizzaShop.Domain.Tests"]:::proj
+    IT["PizzaShop.Infrastructure.Tests"]:::proj
     CT["PizzaShop.Client.Tests"]:::proj
 
     SLN --> SRC
     SLN --> TESTS
     SRC --> DOM & INFRA & SHARED & API & CLIENT
-    TESTS --> DT & CT
+    TESTS --> DT & IT & CT
 ```
 
 ## Deployment
@@ -1130,6 +968,7 @@ flowchart LR
         Infra["PizzaShop.Infrastructure<br/><i>library</i>"]:::authored
         Shared["PizzaShop.Shared<br/><i>library, existing</i>"]:::authored
         DTests["PizzaShop.Domain.Tests<br/><i>tests</i>"]:::tests
+        ITests["PizzaShop.Infrastructure.Tests<br/><i>tests</i>"]:::tests
         CTests["PizzaShop.Client.Tests<br/><i>tests</i>"]:::tests
     end
 
@@ -1167,6 +1006,9 @@ flowchart LR
     Infra -.->|"REST/HTTPS (dev/test)"| SendGate
     DTests --> Domain
     DTests --> XUnit
+    ITests --> Infra
+    ITests --> Domain
+    ITests --> XUnit
     CTests --> Client
     CTests --> BUnit
     CTests --> Shared
@@ -1424,126 +1266,9 @@ sequenceDiagram
     client-->>admin: Refreshes order list with updated status
 ```
 
-## Design
+## Client Design
 
-### Pages
-
-The Blazor client is organized into customer-facing ordering pages and
-admin management pages. Each page maps to a route and references the
-domain concepts it renders.
-
-```spec
-page MenuPage {
-    host: PizzaShop.Client;
-    route: "/menu";
-    concepts: [Pizza, Topping, PizzaSize, CrustType, SpecialtyPizza];
-    role: "Displays available pizzas with filtering by size, crust,
-           and topping category. Specialty pizzas are featured at the
-           top of the page.";
-    cross_links: [PizzaBuilderPage, CartPage];
-}
-
-page PizzaBuilderPage {
-    host: PizzaShop.Client;
-    route: "/pizza/{id}";
-    concepts: [Pizza, Topping, PizzaSize, CrustType, ToppingCategory];
-    role: "Interactive pizza customizer where the customer selects
-           size, crust, and toppings. Displays a running price total
-           that updates as selections change.";
-    cross_links: [MenuPage, CartPage];
-}
-
-page CartPage {
-    host: PizzaShop.Client;
-    route: "/cart";
-    concepts: [OrderItem, Pizza, Topping];
-    role: "Shows all items in the current cart with quantities, per-item
-           prices, and an order total. Items can be edited or removed.";
-    cross_links: [MenuPage, PizzaBuilderPage, CheckoutPage];
-}
-
-page CheckoutPage {
-    host: PizzaShop.Client;
-    route: "/checkout";
-    concepts: [Order, Customer, Address];
-    role: "Collects delivery address and payment information. Submits
-           the order and displays the confirmation on success.";
-    cross_links: [CartPage, OrderTrackingPage];
-}
-
-page OrderTrackingPage {
-    host: PizzaShop.Client;
-    route: "/orders/{id}";
-    concepts: [Order, OrderStatus];
-    role: "Displays the current status of an order with a visual
-           progress indicator showing each lifecycle stage.";
-    cross_links: [MenuPage];
-}
-
-page AdminDashboardPage {
-    host: PizzaShop.Client;
-    route: "/admin";
-    concepts: [Order, Pizza, OrderStatus];
-    role: "Sales analytics dashboard showing order volume over time,
-           revenue breakdown by pizza, and popular topping combinations.";
-    cross_links: [AdminOrdersPage];
-
-    rationale {
-        context "The restaurant owner needs visibility into sales
-                 trends without querying the database directly.";
-        decision "A dedicated admin dashboard with chart visualizations
-                  driven by aggregated order data.";
-        consequence "The API exposes analytics endpoints that return
-                     pre-aggregated data. No raw order dumps are sent
-                     to the client.";
-    }
-}
-
-page AdminOrdersPage {
-    host: PizzaShop.Client;
-    route: "/admin/orders";
-    concepts: [Order, OrderStatus, Customer];
-    role: "Lists all orders with filtering by status. Admin can advance
-           an order to the next status or cancel pending orders.";
-    cross_links: [AdminDashboardPage];
-}
-```
-
-### Visualizations
-
-The admin dashboard includes two chart visualizations for sales analytics.
-
-```spec
-visualization OrderVolumeChart {
-    page: AdminDashboardPage;
-    component: PizzaShop.Client;
-
-    parameters {
-        volume: Order.CountByDate;
-    }
-
-    sliders: [startDate, endDate];
-
-    rationale "Bar chart showing daily order counts over a selectable
-               date range. Helps identify peak ordering days and
-               seasonal trends.";
-}
-
-visualization RevenueBreakdownChart {
-    page: AdminDashboardPage;
-    component: PizzaShop.Client;
-
-    parameters {
-        revenue: Order.RevenueByPizza;
-    }
-
-    sliders: [startDate, endDate];
-
-    rationale "Pie chart showing revenue share per pizza type over
-               a selectable date range. Informs menu pricing and
-               promotion decisions.";
-}
-```
+All page and visualization declarations are owned by [PizzaShop.Client.spec.md](PizzaShop.Client.spec.md#client-design). The root specification retains the end-to-end scenarios that cross module boundaries.
 
 ## Open Items
 

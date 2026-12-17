@@ -12,12 +12,15 @@
 | Verified | |
 | Dependencies | PizzaShop.spec.md, PizzaShop.Domain.spec.md |
 
-This module specification defines the production persistence adapter boundary
-for `PizzaShop.Infrastructure`. The system specification owns module wiring,
-the allowed project-reference graph, consumed package inventory, deployment,
-and system-wide gates. The Domain module specification is the sole authority
-for the `IOrderRepository` contract; this document references it and defines
-the adapter's verification obligations without copying its guarantees.
+This module specification defines the persistence and external-service
+adapters owned by `PizzaShop.Infrastructure`. The system specification owns
+module wiring, the allowed project-reference graph, consumed package
+inventory, deployment, and system-wide gates. The Domain module specification
+is the sole authority for the `IOrderRepository` contract; this document
+references it and defines adapter verification obligations without copying
+its guarantees. Stripe and SendGrid production integrations, and the PayGate
+and SendGate test substitutions, follow the external-system relationships in
+the root specification.
 
 ## Module Declaration
 
@@ -25,14 +28,25 @@ the adapter's verification obligations without copying its guarantees.
 system PizzaShop {
     target: "net10.0";
     responsibility: "Online pizza ordering system. This document specifies
-                     the PizzaShop.Infrastructure order persistence adapter.";
+                     the PizzaShop.Infrastructure persistence and external
+                     service adapters.";
 
     authored component PizzaShop.Infrastructure {
         kind: library;
         path: "src/PizzaShop.Infrastructure";
         status: new;
-        responsibility: "Production persistence adapter implementing the
-                         IOrderRepository contract owned by PizzaShop.Domain.";
+        responsibility: "Production adapters implementing the
+                         Domain-owned IOrderRepository contract and
+                         integrating with payment and email services.";
+    }
+
+    authored component PizzaShop.Infrastructure.Tests {
+        kind: tests;
+        path: "tests/PizzaShop.Infrastructure.Tests";
+        status: new;
+        responsibility: "PostgreSQL persistence conformance and test-harness
+                         integration tests for PizzaShop.Infrastructure and
+                         the Domain-owned IOrderRepository contract.";
     }
 }
 ```
@@ -86,12 +100,13 @@ constraint PersistenceTechnologyBoundary {
 
 ## Verification Obligations
 
-`PizzaShop.Infrastructure.Tests` is a proposed test project for this pilot. It
-hosts persistence conformance tests against a real PostgreSQL instance and
-verifies every `OrderRepository` guarantee from the Domain module spec. It is
-not yet declared as an authored component in `PizzaShop.spec.md`; add it to the
-system inventory, solution, topology, package policy and test phase when the
-pilot is approved for implementation.
+`PizzaShop.Infrastructure.Tests` is owned by this module specification and is
+included in the root system inventory, solution, topology, package policy and
+test phase. It hosts persistence conformance tests against a real PostgreSQL
+instance and integration tests for the payment and email adapters using
+PayGate and SendGate in dev/test environments. It verifies every
+`OrderRepository` guarantee from the Domain module spec and the external
+behavior required by the root system contracts.
 
 | Test obligation | Required evidence |
 |---|---|
@@ -101,6 +116,8 @@ pilot is approved for implementation.
 | `SaveAsync_Failure_RollsBackAggregate` | A failed write leaves neither a partial order nor partial items. |
 | `SaveAsync_AfterRestart_PreservesAggregate` | A fresh context/process can reload the same order and items. |
 | `Migrations_EmptyDatabase_CreatesSchema` | Applying migrations to an empty PostgreSQL database creates the required schema. |
+| Payment adapter behavior | PayGate-backed tests verify the payment outcomes required by the root `ProcessPayment` and `CancelOrder` contracts without contacting Stripe. |
+| Email adapter behavior | SendGate-backed tests verify the order and status notifications required by the root system workflows without delivering real email. |
 
 The conformance tests exercise the production adapter, not an in-memory
 substitute. The test environment must use a disposable PostgreSQL instance and
@@ -108,8 +125,8 @@ must not use production credentials or data.
 
 ## Open Items
 
-- Confirm whether `PizzaShop.Infrastructure.Tests` is a separate project or a
-  fixture within the existing `PizzaShop.Domain.Tests` project before
-  implementation.
-- These obligations are unverified until the adapter and its PostgreSQL tests
-  exist.
+- These obligations are unverified until the adapters and their database and
+  service-integration tests exist.
+- The Domain module must define the payment and email abstractions consumed by
+  these adapters before their interface names and method-level contracts can
+  be specified.
